@@ -33,7 +33,7 @@ The server exposes these MCP tools:
 
 ```bash
 python -m pip install --upgrade \
-  "azure-graph-onedrive-mcp @ git+https://github.com/skokec/azure-graph-onedrive-mcp.git"
+  "git+https://github.com/skokec/azure-graph-onedrive-mcp.git"
 ```
 
 This installs two console commands:
@@ -141,7 +141,7 @@ Some tenants allow browser-based `az login` but block device-code flow. Avoid `-
 
 ```bash
 python -m pip install --upgrade \
-  "azure-graph-onedrive-mcp @ git+https://github.com/skokec/azure-graph-onedrive-mcp.git"
+  "git+https://github.com/skokec/azure-graph-onedrive-mcp.git"
 
 hermes mcp add azure-graph-onedrive \
   --command azure-graph-onedrive-mcp \
