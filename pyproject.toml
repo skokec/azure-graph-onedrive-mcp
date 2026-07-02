@@ -1,0 +1,15 @@
+[project]
+name = "azure-graph-onedrive-mcp"
+version = "0.1.0"
+description = "Tiny Azure CLI backed Microsoft Graph/OneDrive MCP server for Hermes"
+requires-python = ">=3.11"
+dependencies = [
+  "mcp>=1.0.0",
+]
+
+[project.scripts]
+azure-graph-onedrive-mcp = "azure_graph_onedrive_mcp.server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
