@@ -7,6 +7,7 @@ A small read-first MCP server for Microsoft Graph / OneDrive Business. It lets a
 - Local stdio MCP server.
 - No full-drive sync.
 - On-demand file listing, metadata, search, text reads, and downloads.
+- Install directly from a public Git URL; no manual clone required.
 - Two token providers:
   - `onedrive`: browser OAuth using the public **OneDrive Client for Linux** app ID.
   - `az`: Azure CLI token cache via `az account get-access-token`.
@@ -26,18 +27,36 @@ The server exposes these MCP tools:
 - `read_onedrive_text_file`
 - `download_onedrive_file`
 
-## Install dependencies
+## No-clone install from GitHub
 
-Use the launcher; it bootstraps the MCP SDK into the selected Python environment and installs Azure CLI only when `AZGRAPH_AUTH_PROVIDER=az`.
+### Option A: install into the current Python environment
 
 ```bash
-./scripts/run_mcp.sh
+python -m pip install --upgrade \
+  "azure-graph-onedrive-mcp @ git+https://github.com/skokec/azure-graph-onedrive-mcp.git"
 ```
 
-By default the launcher uses `python3`. To pin a specific environment:
+This installs two console commands:
 
 ```bash
-AZGRAPH_MCP_PYTHON=/path/to/python ./scripts/run_mcp.sh
+azure-graph-onedrive-mcp
+azure-graph-onedrive-mcp-login
+```
+
+For Hermes, install into the same Python/conda environment that runs Hermes, or use the absolute path to the installed `azure-graph-onedrive-mcp` executable.
+
+### Option B: run directly with `uvx` without persistent installation
+
+```bash
+uvx --from git+https://github.com/skokec/azure-graph-onedrive-mcp.git \
+  azure-graph-onedrive-mcp
+```
+
+### Option C: run directly with `pipx` without persistent installation
+
+```bash
+pipx run --spec git+https://github.com/skokec/azure-graph-onedrive-mcp.git \
+  azure-graph-onedrive-mcp
 ```
 
 ## Configuration
@@ -67,12 +86,21 @@ The `onedrive` provider uses the public app ID used by OneDrive Client for Linux
 d50ca740-c83f-4d1b-b616-12c519384f0c
 ```
 
-Start browser login:
+If installed with `pip`:
 
 ```bash
 AZGRAPH_AUTH_PROVIDER=onedrive \
 AZGRAPH_TENANT_ID=organizations \
-python -m azure_graph_onedrive_mcp.login_onedrive_oauth --no-open-browser
+azure-graph-onedrive-mcp-login --no-open-browser
+```
+
+If using `uvx` directly from GitHub:
+
+```bash
+AZGRAPH_AUTH_PROVIDER=onedrive \
+AZGRAPH_TENANT_ID=organizations \
+uvx --from git+https://github.com/skokec/azure-graph-onedrive-mcp.git \
+  azure-graph-onedrive-mcp-login --no-open-browser
 ```
 
 The helper prints:
@@ -100,22 +128,57 @@ az login --tenant <tenant-id> --allow-no-subscriptions
 Then start the server with:
 
 ```bash
-AZGRAPH_AUTH_PROVIDER=az ./scripts/run_mcp.sh
+AZGRAPH_AUTH_PROVIDER=az azure-graph-onedrive-mcp
 ```
 
 Some tenants allow browser-based `az login` but block device-code flow. Avoid `--use-device-code` unless your organization allows it.
 
-## Hermes registration example
+## Hermes registration examples
+
+`hermes mcp add --args` must be the last option, so put all `--env` entries before `--args`.
+
+### Recommended: install once with `pip`, then register the command
 
 ```bash
+python -m pip install --upgrade \
+  "azure-graph-onedrive-mcp @ git+https://github.com/skokec/azure-graph-onedrive-mcp.git"
+
 hermes mcp add azure-graph-onedrive \
-  --command /path/to/azure-graph-onedrive-mcp/scripts/run_mcp.sh \
+  --command azure-graph-onedrive-mcp \
   --env AZGRAPH_AUTH_PROVIDER=onedrive \
         AZGRAPH_TENANT_ID=organizations \
         AZGRAPH_SITE_HOST=contoso-my.sharepoint.com \
         AZGRAPH_PERSONAL_SITE_PATH=/personal/user_contoso_com \
         AZGRAPH_DEFAULT_LIBRARY=Documents \
         AZGRAPH_ONEDRIVE_TOKEN_CACHE=/home/user/.config/azure-graph-onedrive-mcp/onedrive-oauth-token.json
+```
+
+### No persistent install: use `uvx` in Hermes config
+
+```bash
+hermes mcp add azure-graph-onedrive \
+  --command uvx \
+  --env AZGRAPH_AUTH_PROVIDER=onedrive \
+        AZGRAPH_TENANT_ID=organizations \
+        AZGRAPH_SITE_HOST=contoso-my.sharepoint.com \
+        AZGRAPH_PERSONAL_SITE_PATH=/personal/user_contoso_com \
+        AZGRAPH_DEFAULT_LIBRARY=Documents \
+        AZGRAPH_ONEDRIVE_TOKEN_CACHE=/home/user/.config/azure-graph-onedrive-mcp/onedrive-oauth-token.json \
+  --args --from git+https://github.com/skokec/azure-graph-onedrive-mcp.git azure-graph-onedrive-mcp
+```
+
+### No persistent install: use `pipx` in Hermes config
+
+```bash
+hermes mcp add azure-graph-onedrive \
+  --command pipx \
+  --env AZGRAPH_AUTH_PROVIDER=onedrive \
+        AZGRAPH_TENANT_ID=organizations \
+        AZGRAPH_SITE_HOST=contoso-my.sharepoint.com \
+        AZGRAPH_PERSONAL_SITE_PATH=/personal/user_contoso_com \
+        AZGRAPH_DEFAULT_LIBRARY=Documents \
+        AZGRAPH_ONEDRIVE_TOKEN_CACHE=/home/user/.config/azure-graph-onedrive-mcp/onedrive-oauth-token.json \
+  --args run --spec git+https://github.com/skokec/azure-graph-onedrive-mcp.git azure-graph-onedrive-mcp
 ```
 
 After changing MCP config, start a new Hermes session or run `/reload-mcp` if your Hermes surface supports it.

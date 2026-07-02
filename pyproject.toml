@@ -1,14 +1,40 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "azure-graph-onedrive-mcp"
 version = "0.1.0"
-description = "Tiny Azure CLI backed Microsoft Graph/OneDrive MCP server for Hermes"
+description = "Read-first Microsoft Graph/OneDrive MCP server"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "mcp>=1.0.0",
 ]
+authors = [
+  { name = "skokec" },
+]
+license = { text = "MIT" }
+keywords = ["mcp", "onedrive", "microsoft-graph", "sharepoint", "hermes"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
 
 [project.scripts]
 azure-graph-onedrive-mcp = "azure_graph_onedrive_mcp.server:main"
+azure-graph-onedrive-mcp-login = "azure_graph_onedrive_mcp.login_onedrive_oauth:main"
+
+[project.urls]
+Homepage = "https://github.com/skokec/azure-graph-onedrive-mcp"
+Repository = "https://github.com/skokec/azure-graph-onedrive-mcp"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["azure_graph_onedrive_mcp*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
